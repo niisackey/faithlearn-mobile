@@ -17,6 +17,8 @@ interface Session {
   login: (email: string, password: string) => Promise<void>
   register: (input: { email: string; password: string; displayName: string; age?: number }) => Promise<void>
   logout: () => Promise<void>
+  /** Re-fetch the account, e.g. after an admin changes the user's role. */
+  refreshUser: () => Promise<void>
 }
 
 const SessionContext = createContext<Session | null>(null)
@@ -96,6 +98,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setUser(null)
   }, [guestId])
 
+  const refreshUser = useCallback(async () => {
+    if (!token) return
+    try {
+      setUser(await api.me())
+    } catch {
+      // keep the current user; a real auth failure surfaces on the next request
+    }
+  }, [token])
+
   const value = useMemo<Session>(
     () => ({
       ready,
@@ -107,8 +118,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       login,
       register,
       logout,
+      refreshUser,
     }),
-    [ready, guestId, token, user, startAsGuest, login, register, logout],
+    [ready, guestId, token, user, startAsGuest, login, register, logout, refreshUser],
   )
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>

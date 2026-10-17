@@ -1,16 +1,23 @@
-import { useState } from 'react'
-import { router } from 'expo-router'
+import { useCallback, useState } from 'react'
+import { router, useFocusEffect } from 'expo-router'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import { api } from '../../api/client'
+import { TeacherClasses } from '../../components/TeacherClasses'
 import { Button, ErrorText, Field } from '../../components/ui'
 import { useSession } from '../../state/session'
 import { colors } from '../../theme'
 
 export default function Profile() {
-  const { user, logout } = useSession()
+  const { user, logout, refreshUser } = useSession()
   const [code, setCode] = useState('')
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+
+  useFocusEffect(
+    useCallback(() => {
+      refreshUser()
+    }, [refreshUser]),
+  )
 
   const join = async () => {
     setError(null)
@@ -42,19 +49,23 @@ export default function Profile() {
       <Text style={styles.title}>Hi, {user.display_name} 👋</Text>
       <Text style={styles.text}>{user.email}</Text>
 
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Join your class</Text>
-        <Field
-          label="Class code from your teacher"
-          value={code}
-          onChangeText={setCode}
-          autoCapitalize="characters"
-          maxLength={12}
-        />
-        <ErrorText message={error} />
-        {message && <Text style={{ color: colors.success, fontSize: 15 }}>{message}</Text>}
-        <Button title="Join class" onPress={join} disabled={code.trim().length < 4} />
-      </View>
+      {user.role === 'teacher' || user.role === 'admin' ? (
+        <TeacherClasses teacherId={user.id} />
+      ) : (
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Join your class</Text>
+          <Field
+            label="Class code from your teacher"
+            value={code}
+            onChangeText={setCode}
+            autoCapitalize="characters"
+            maxLength={12}
+          />
+          <ErrorText message={error} />
+          {message && <Text style={{ color: colors.success, fontSize: 15 }}>{message}</Text>}
+          <Button title="Join class" onPress={join} disabled={code.trim().length < 4} />
+        </View>
+      )}
 
       <Button
         title="Log out"

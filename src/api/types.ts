@@ -61,4 +61,6 @@ export interface Classroom {
   id: number
   name: string
   join_code: string
+  teacher_id: number | null
+  member_count: number | null
 }

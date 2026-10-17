@@ -90,4 +90,7 @@ export const api = {
   classLeaderboard: (classroomId: number) => request<LeaderboardEntry[]>(`/leaderboard/class/${classroomId}`),
   myClassrooms: () => request<Classroom[]>('/classrooms/mine'),
   joinClassroom: (joinCode: string) => request<Classroom>('/classrooms/join', post({ join_code: joinCode })),
+  // Teachers only
+  createClassroom: (name: string) => request<Classroom>('/classrooms', post({ name })),
+  deleteClassroom: (id: number) => request<void>(`/classrooms/${id}`, { method: 'DELETE' }),
 }
