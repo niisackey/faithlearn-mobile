@@ -54,7 +54,10 @@ export interface LeaderboardEntry {
   rank: number
   user_id: number
   display_name: string
-  total_score: number
+  total_score: number // leaderboard points
+  quiz_points: number
+  lessons_completed: number
+  sessions_attended: number
 }
 
 export interface ClassMember {
@@ -68,6 +71,7 @@ export interface ClassMember {
   last_active: string | null
   sessions_attended: number
   sessions_total: number
+  points: number // same formula as the class leaderboard
 }
 
 export interface AttendanceSummary {

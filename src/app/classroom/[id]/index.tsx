@@ -78,7 +78,7 @@ export default function ClassroomScreen() {
               />
             )}
             <Text style={styles.heading}>
-              {members.length} {members.length === 1 ? 'learner' : 'learners'} · best first
+              {members.length} {members.length === 1 ? 'learner' : 'learners'} · ranked by points
             </Text>
             <ErrorText message={error} />
           </View>
@@ -89,7 +89,7 @@ export default function ClassroomScreen() {
         renderItem={({ item, index }) => (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`${item.display_name}, ${item.total_score} stars`}
+            accessibilityLabel={`${item.display_name}, ${item.points} points`}
             onPress={() =>
               router.push({
                 pathname: '/classroom/[id]/learner/[userId]',
@@ -98,7 +98,7 @@ export default function ClassroomScreen() {
             }
             style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
           >
-            <Text style={styles.rank}>{item.total_score > 0 ? medal(index + 1) : '·'}</Text>
+            <Text style={styles.rank}>{item.points > 0 ? medal(index + 1) : '·'}</Text>
             <View style={{ flex: 1, gap: 3 }}>
               <Text style={styles.name}>{item.display_name}</Text>
               <Text style={styles.muted}>
@@ -110,7 +110,7 @@ export default function ClassroomScreen() {
                 {item.sessions_total > 0 ? ` · Attendance ${item.sessions_attended}/${item.sessions_total}` : ''}
               </Text>
             </View>
-            <Text style={styles.score}>{item.total_score} ⭐</Text>
+            <Text style={styles.score}>{item.points} pts</Text>
             <Text style={styles.chevron}>›</Text>
           </Pressable>
         )}
