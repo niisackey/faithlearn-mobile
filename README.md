@@ -30,7 +30,7 @@ In development, the app calls the API on the machine running Metro (port 8000), 
 - `src/state/session.tsx`: guest id / JWT, stored in SecureStore
 - `src/components/`: buttons, inputs, lesson media player (YouTube embed or native video), `TeacherClasses` (teachers' "My classes" on the Me tab)
 
-Teachers (role set by an admin on the dashboard) create classes on the Me tab and share the 6-character code. Learners enter it under Me → Join your class, and the class then shows up as a tab on the Leaderboard.
+The first screen asks "learner or teacher?". Learners pick their age and start as a guest. Teachers sign up straight away, see every age group's lessons (labelled by group), and create classes on the Me tab, sharing the 6-character code. Learners enter it under Me → Join your class, and the class then shows up as a tab on the Leaderboard.
 
 ## Environments and builds (EAS)
 

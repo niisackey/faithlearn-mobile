@@ -15,10 +15,18 @@ interface Session {
   hasIdentity: boolean
   startAsGuest: (age: number, name?: string) => Promise<void>
   login: (email: string, password: string) => Promise<void>
-  register: (input: { email: string; password: string; displayName: string; age?: number }) => Promise<void>
+  register: (input: RegisterInput) => Promise<void>
   logout: () => Promise<void>
   /** Re-fetch the account, e.g. after an admin changes the user's role. */
   refreshUser: () => Promise<void>
+}
+
+interface RegisterInput {
+  email: string
+  password: string
+  displayName: string
+  age?: number
+  role?: 'learner' | 'teacher'
 }
 
 const SessionContext = createContext<Session | null>(null)
@@ -74,15 +82,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   )
 
   const register = useCallback(
-    async ({ email, password, displayName, age }: { email: string; password: string; displayName: string; age?: number }) => {
+    async ({ email, password, displayName, age, role = 'learner' }: RegisterInput) => {
+      // A learner guest's progress and age group move to their new account. A teacher signing up
+      // on the same phone must not take over a child's guest history.
+      const upgradeGuest = role === 'learner' && guestId !== null
       const res = await api.register({
         email,
         password,
         display_name: displayName,
-        // A guest's progress and age group move to the new account.
-        ...(guestId ? { guest_id: guestId } : { age }),
+        role,
+        ...(upgradeGuest ? { guest_id: guestId } : role === 'learner' ? { age } : {}),
       })
-      if (guestId) {
+      if (upgradeGuest) {
         await storage.remove(GUEST_KEY)
         setGuestId(null)
       }

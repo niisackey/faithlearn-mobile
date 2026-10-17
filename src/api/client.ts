@@ -1,5 +1,6 @@
 import Constants from 'expo-constants'
 import type {
+  AgeGroup,
   AttemptResult,
   Classroom,
   Guest,
@@ -74,12 +75,20 @@ const post = (body: unknown): RequestInit => ({ method: 'POST', body: JSON.strin
 
 export const api = {
   createGuest: (age: number, name?: string) => request<Guest>('/guests', post({ age, name: name || null })),
-  register: (body: { email: string; password: string; display_name: string; age?: number; guest_id?: string }) =>
+  register: (body: {
+    email: string
+    password: string
+    display_name: string
+    age?: number
+    guest_id?: string
+    role?: 'learner' | 'teacher'
+  }) =>
     request<{ access_token: string; user: User }>('/auth/register', post(body)),
   login: (email: string, password: string) =>
     request<{ access_token: string; user: User }>('/auth/login', post({ email, password })),
   me: () => request<User>('/me'),
 
+  ageGroups: () => request<AgeGroup[]>('/age-groups'),
   lessons: () => request<LessonSummary[]>('/lessons'),
   lesson: (id: number) => request<Lesson>(`/lessons/${id}`),
   lessonQuiz: (lessonId: number) => request<Quiz>(`/lessons/${lessonId}/quiz`),

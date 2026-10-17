@@ -2,23 +2,30 @@ import { useCallback, useState } from 'react'
 import { router, useFocusEffect } from 'expo-router'
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
 import { api } from '../../api/client'
-import type { LessonSummary } from '../../api/types'
+import type { AgeGroup, LessonSummary } from '../../api/types'
 import { Centered, ErrorText, Loading } from '../../components/ui'
+import { useSession } from '../../state/session'
 import { colors, kindEmoji, kindLabel } from '../../theme'
 
 export default function Home() {
+  const { user } = useSession()
+  // Teachers see every age group's lessons, so label each card with its group.
+  const seesAll = user?.role === 'teacher' || user?.role === 'admin'
   const [lessons, setLessons] = useState<LessonSummary[] | null>(null)
+  const [groups, setGroups] = useState<AgeGroup[]>([])
   const [error, setError] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
 
   const load = useCallback(async () => {
     try {
-      setLessons(await api.lessons())
+      const [ls, gs] = await Promise.all([api.lessons(), seesAll ? api.ageGroups() : Promise.resolve([])])
+      setLessons(ls)
+      setGroups(gs)
       setError(null)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not load lessons')
     }
-  }, [])
+  }, [seesAll])
 
   useFocusEffect(
     useCallback(() => {
@@ -62,6 +69,9 @@ export default function Home() {
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={styles.title}>{item.title}</Text>
             <Text style={styles.meta}>
+              {seesAll && groups.length > 0
+                ? `${groups.find((g) => g.id === item.age_group_id)?.name ?? ''} · `
+                : ''}
               {kindLabel[item.kind]}
               {item.bible_passage ? ` · ${item.bible_passage}` : ''}
               {item.has_quiz ? ' · Quiz ⭐' : ''}
