@@ -17,6 +17,8 @@ interface Session {
   login: (email: string, password: string) => Promise<void>
   register: (input: RegisterInput) => Promise<void>
   logout: () => Promise<void>
+  /** Forget everything on this device (account and guest) and go back to the first screen. */
+  startOver: () => Promise<void>
   /** Re-fetch the account, e.g. after an admin changes the user's role. */
   refreshUser: () => Promise<void>
 }
@@ -109,6 +111,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setUser(null)
   }, [guestId])
 
+  const startOver = useCallback(async () => {
+    await Promise.all([storage.remove(TOKEN_KEY), storage.remove(GUEST_KEY)])
+    setCredentials({ token: null, guestId: null })
+    setToken(null)
+    setUser(null)
+    setGuestId(null)
+  }, [])
+
   const refreshUser = useCallback(async () => {
     if (!token) return
     try {
@@ -129,9 +139,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       login,
       register,
       logout,
+      startOver,
       refreshUser,
     }),
-    [ready, guestId, token, user, startAsGuest, login, register, logout, refreshUser],
+    [ready, guestId, token, user, startAsGuest, login, register, logout, startOver, refreshUser],
   )
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
