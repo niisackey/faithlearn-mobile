@@ -13,7 +13,7 @@ interface Session {
   user: User | null
   /** True once the learner has a guest profile or an account. */
   hasIdentity: boolean
-  startAsGuest: (age: number, name?: string) => Promise<void>
+  startAsGuest: (ageGroupId: number, name?: string) => Promise<void>
   login: (email: string, password: string) => Promise<void>
   register: (input: RegisterInput) => Promise<void>
   logout: () => Promise<void>
@@ -25,7 +25,7 @@ interface RegisterInput {
   email: string
   password: string
   displayName: string
-  age?: number
+  ageGroupId?: number
   role?: 'learner' | 'teacher'
 }
 
@@ -66,8 +66,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setUser(u)
   }, [guestId])
 
-  const startAsGuest = useCallback(async (age: number, name?: string) => {
-    const guest = await api.createGuest(age, name)
+  const startAsGuest = useCallback(async (ageGroupId: number, name?: string) => {
+    const guest = await api.createGuest(ageGroupId, name)
     await storage.set(GUEST_KEY, guest.id)
     setCredentials({ token: null, guestId: guest.id })
     setGuestId(guest.id)
@@ -82,7 +82,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   )
 
   const register = useCallback(
-    async ({ email, password, displayName, age, role = 'learner' }: RegisterInput) => {
+    async ({ email, password, displayName, ageGroupId, role = 'learner' }: RegisterInput) => {
       // A learner guest's progress and age group move to their new account. A teacher signing up
       // on the same phone must not take over a child's guest history.
       const upgradeGuest = role === 'learner' && guestId !== null
@@ -91,7 +91,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         password,
         display_name: displayName,
         role,
-        ...(upgradeGuest ? { guest_id: guestId } : role === 'learner' ? { age } : {}),
+        ...(upgradeGuest ? { guest_id: guestId } : role === 'learner' ? { age_group_id: ageGroupId } : {}),
       })
       if (upgradeGuest) {
         await storage.remove(GUEST_KEY)

@@ -74,12 +74,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 const post = (body: unknown): RequestInit => ({ method: 'POST', body: JSON.stringify(body) })
 
 export const api = {
-  createGuest: (age: number, name?: string) => request<Guest>('/guests', post({ age, name: name || null })),
+  createGuest: (ageGroupId: number, name?: string) =>
+    request<Guest>('/guests', post({ age_group_id: ageGroupId, name: name || null })),
   register: (body: {
     email: string
     password: string
     display_name: string
-    age?: number
+    age_group_id?: number
     guest_id?: string
     role?: 'learner' | 'teacher'
   }) =>

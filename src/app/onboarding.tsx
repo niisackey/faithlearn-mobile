@@ -2,11 +2,10 @@ import { useState } from 'react'
 import { router } from 'expo-router'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { AgeGroupPicker } from '../components/AgeGroupPicker'
 import { Button, ErrorText, Field } from '../components/ui'
 import { useSession } from '../state/session'
 import { colors } from '../theme'
-
-const AGES = Array.from({ length: 13 }, (_, i) => i + 3) // 3–15
 
 function RoleCard({ emoji, title, subtitle, onPress }: { emoji: string; title: string; subtitle: string; onPress: () => void }) {
   return (
@@ -27,17 +26,17 @@ function RoleCard({ emoji, title, subtitle, onPress }: { emoji: string; title: s
 export default function Onboarding() {
   const { startAsGuest } = useSession()
   const [step, setStep] = useState<'role' | 'age'>('role')
-  const [age, setAge] = useState<number | null>(null)
+  const [ageGroupId, setAgeGroupId] = useState<number | null>(null)
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const start = async () => {
-    if (age === null) return
+    if (ageGroupId === null) return
     setBusy(true)
     setError(null)
     try {
-      await startAsGuest(age, name.trim() || undefined)
+      await startAsGuest(ageGroupId, name.trim() || undefined)
       router.replace('/(tabs)')
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not start')
@@ -58,7 +57,7 @@ export default function Onboarding() {
               <RoleCard
                 emoji="🧒"
                 title="I'm a learner"
-                subtitle="Bible stories, songs and quizzes. No account needed to start."
+                subtitle="Bible stories, songs and quizzes for every age. No account needed to start."
                 onPress={() => setStep('age')}
               />
               <RoleCard
@@ -71,26 +70,14 @@ export default function Onboarding() {
             </>
           ) : (
             <>
-              <Text style={styles.sub}>Bible stories, songs and quizzes made for you.</Text>
-              <Text style={styles.question}>How old are you?</Text>
-              <View style={styles.ages}>
-                {AGES.map((a) => (
-                  <Pressable
-                    key={a}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: age === a }}
-                    onPress={() => setAge(a)}
-                    style={[styles.age, age === a && styles.ageSelected]}
-                  >
-                    <Text style={[styles.ageText, age === a && { color: colors.primaryText }]}>{a}</Text>
-                  </Pressable>
-                ))}
-              </View>
+              <Text style={styles.question}>Which age group are you in?</Text>
+              <Text style={styles.sub}>We'll show lessons made for your group.</Text>
+              <AgeGroupPicker value={ageGroupId} onChange={setAgeGroupId} />
 
               <Field label="What should we call you? (optional)" value={name} onChangeText={setName} maxLength={40} />
 
               <ErrorText message={error} />
-              <Button title={busy ? 'Getting ready…' : "Let's go!"} onPress={start} disabled={age === null || busy} />
+              <Button title={busy ? 'Getting ready…' : "Let's go!"} onPress={start} disabled={ageGroupId === null || busy} />
               <Button title="Back" variant="secondary" onPress={() => setStep('role')} />
             </>
           )}
@@ -119,17 +106,4 @@ const styles = StyleSheet.create({
   roleEmoji: { fontSize: 40 },
   roleTitle: { fontSize: 20, fontWeight: '800', color: colors.text },
   roleSubtitle: { fontSize: 15, color: colors.muted },
-  ages: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  age: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: colors.surface,
-    borderWidth: 2,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ageSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  ageText: { fontSize: 20, fontWeight: '700', color: colors.text },
 })

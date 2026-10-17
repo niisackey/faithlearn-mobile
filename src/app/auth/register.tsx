@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
 import { ScrollView, StyleSheet, Text } from 'react-native'
+import { AgeGroupPicker } from '../../components/AgeGroupPicker'
 import { Button, ErrorText, Field } from '../../components/ui'
 import { useSession } from '../../state/session'
 import { colors } from '../../theme'
@@ -12,14 +13,13 @@ export default function Register() {
   const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [age, setAge] = useState('')
+  const [ageGroupId, setAgeGroupId] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // Guests already told us their age during onboarding; teachers see every age group.
-  const needsAge = !guestId && !isTeacher
-  const ageNum = Number(age)
-  const valid = displayName.trim() && email.trim() && password.length >= 8 && (!needsAge || (ageNum >= 3 && ageNum <= 120))
+  // Guests already picked their age group during onboarding; teachers see every age group.
+  const needsGroup = !guestId && !isTeacher
+  const valid = displayName.trim() && email.trim() && password.length >= 8 && (!needsGroup || ageGroupId !== null)
 
   const submit = async () => {
     setBusy(true)
@@ -29,7 +29,7 @@ export default function Register() {
         email: email.trim(),
         password,
         displayName: displayName.trim(),
-        age: needsAge ? ageNum : undefined,
+        ageGroupId: needsGroup && ageGroupId !== null ? ageGroupId : undefined,
         role: isTeacher ? 'teacher' : 'learner',
       })
       router.replace(isTeacher ? '/(tabs)/profile' : '/(tabs)')
@@ -58,7 +58,7 @@ export default function Register() {
         placeholder={isTeacher ? 'e.g. Auntie Anna' : undefined}
       />
       <Field
-        label={isTeacher ? 'Email' : "Email (a parent's is fine)"}
+        label={isTeacher ? 'Email' : "Email (children can use a parent's)"}
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
@@ -66,7 +66,12 @@ export default function Register() {
         autoComplete="email"
       />
       <Field label="Password (at least 8 characters)" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" />
-      {needsAge && <Field label="Age" value={age} onChangeText={setAge} keyboardType="number-pad" maxLength={3} />}
+      {needsGroup && (
+        <>
+          <Text style={styles.label}>Age group</Text>
+          <AgeGroupPicker value={ageGroupId} onChange={setAgeGroupId} />
+        </>
+      )}
       <ErrorText message={error} />
       <Button title={busy ? 'Creating…' : isTeacher ? 'Create teacher account' : 'Create account'} onPress={submit} disabled={!valid || busy} />
       <Button title="I already have an account" variant="secondary" onPress={() => router.replace('/auth/login')} />
@@ -77,4 +82,5 @@ export default function Register() {
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 16 },
   note: { fontSize: 15, color: colors.muted },
+  label: { fontSize: 15, fontWeight: '600', color: colors.text },
 })
