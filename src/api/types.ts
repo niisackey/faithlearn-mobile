@@ -57,6 +57,28 @@ export interface LeaderboardEntry {
   total_score: number
 }
 
+export interface ClassMember {
+  user_id: number
+  display_name: string
+  joined_at: string
+  lessons_completed: number
+  quizzes_taken: number
+  total_score: number
+  average_percent: number | null
+  last_active: string | null
+}
+
+export interface LessonProgress {
+  lesson_id: number
+  title: string
+  kind: LessonKind
+  completed_at: string | null
+  best_score: number | null
+  max_score: number | null
+  attempts: number
+  last_attempt_at: string | null
+}
+
 export interface Classroom {
   id: number
   name: string

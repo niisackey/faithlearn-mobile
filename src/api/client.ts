@@ -2,10 +2,12 @@ import Constants from 'expo-constants'
 import type {
   AgeGroup,
   AttemptResult,
+  ClassMember,
   Classroom,
   Guest,
   LeaderboardEntry,
   Lesson,
+  LessonProgress,
   LessonSummary,
   Quiz,
   User,
@@ -103,4 +105,9 @@ export const api = {
   // Teachers only
   createClassroom: (name: string) => request<Classroom>('/classrooms', post({ name })),
   deleteClassroom: (id: number) => request<void>(`/classrooms/${id}`, { method: 'DELETE' }),
+  classMembers: (id: number) => request<ClassMember[]>(`/classrooms/${id}/members`),
+  memberProgress: (id: number, userId: number) =>
+    request<LessonProgress[]>(`/classrooms/${id}/members/${userId}/progress`),
+  removeMember: (id: number, userId: number) =>
+    request<void>(`/classrooms/${id}/members/${userId}`, { method: 'DELETE' }),
 }
