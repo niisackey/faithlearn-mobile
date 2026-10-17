@@ -28,11 +28,16 @@ export default function AttendanceScreen() {
     [classroomId],
   )
 
-  useEffect(() => {
-    let cancelled = false
+  // Changing the date clears the old day's state; the effect below loads the new day.
+  const goTo = (d: string) => {
     setDetail(null)
     setMessage(null)
     setError(null)
+    setDay(d)
+  }
+
+  useEffect(() => {
+    let cancelled = false
     api
       .attendance(classroomId, day)
       .then((d) => {
@@ -89,7 +94,7 @@ export default function AttendanceScreen() {
       <Stack.Screen options={{ title: name ? `Attendance · ${name}` : 'Attendance' }} />
 
       <View style={styles.dateBar}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Previous day" onPress={() => setDay(addDays(day, -1))} hitSlop={10}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Previous day" onPress={() => goTo(addDays(day, -1))} hitSlop={10}>
           <Text style={styles.arrow}>‹</Text>
         </Pressable>
         <View style={{ alignItems: 'center' }}>
@@ -100,7 +105,7 @@ export default function AttendanceScreen() {
           accessibilityRole="button"
           accessibilityLabel="Next day"
           disabled={day >= today}
-          onPress={() => setDay(addDays(day, 1))}
+          onPress={() => goTo(addDays(day, 1))}
           hitSlop={10}
         >
           <Text style={[styles.arrow, day >= today && { opacity: 0.25 }]}>›</Text>
@@ -160,7 +165,7 @@ export default function AttendanceScreen() {
             <Pressable
               key={s.date}
               accessibilityRole="button"
-              onPress={() => setDay(s.date)}
+              onPress={() => goTo(s.date)}
               style={[styles.history, s.date === day && styles.historyActive]}
             >
               <Text style={styles.name}>{dayLabel(s.date)}</Text>

@@ -1,6 +1,8 @@
 import Constants from 'expo-constants'
 import type {
   AgeGroup,
+  Assignment,
+  AssignmentDetail,
   AttemptResult,
   AttendanceDetail,
   AttendanceSummary,
@@ -11,6 +13,7 @@ import type {
   Lesson,
   LessonProgress,
   LessonSummary,
+  MyAssignment,
   Quiz,
   User,
 } from './types'
@@ -117,6 +120,14 @@ export const api = {
       method: 'PUT',
       body: JSON.stringify({ present_user_ids: presentUserIds }),
     }),
+  assignments: (id: number) => request<Assignment[]>(`/classrooms/${id}/assignments`),
+  assignment: (id: number, assignmentId: number) =>
+    request<AssignmentDetail>(`/classrooms/${id}/assignments/${assignmentId}`),
+  createAssignment: (id: number, body: { lesson_id: number; due_date?: string | null; note?: string | null }) =>
+    request<Assignment>(`/classrooms/${id}/assignments`, post(body)),
+  deleteAssignment: (id: number, assignmentId: number) =>
+    request<void>(`/classrooms/${id}/assignments/${assignmentId}`, { method: 'DELETE' }),
+  myAssignments: () => request<MyAssignment[]>('/assignments/mine'),
   removeMember: (id: number, userId: number) =>
     request<void>(`/classrooms/${id}/members/${userId}`, { method: 'DELETE' }),
 }

@@ -74,6 +74,47 @@ export interface ClassMember {
   points: number // same formula as the class leaderboard
 }
 
+export interface AssignedLesson {
+  id: number
+  title: string
+  kind: LessonKind
+  bible_passage: string | null
+}
+
+export interface Assignment {
+  id: number
+  classroom_id: number
+  lesson: AssignedLesson
+  due_date: string | null // YYYY-MM-DD
+  note: string | null
+  created_at: string
+  done_count: number
+  total: number
+}
+
+export interface AssignmentDetail extends Assignment {
+  learners: {
+    user_id: number
+    display_name: string
+    done: boolean
+    completed_at: string | null
+    late: boolean
+    quiz_score: number | null
+    quiz_max: number | null
+  }[]
+}
+
+export interface MyAssignment {
+  id: number
+  classroom_id: number
+  classroom_name: string
+  lesson: AssignedLesson
+  due_date: string | null
+  note: string | null
+  done: boolean
+  overdue: boolean
+}
+
 export interface AttendanceSummary {
   date: string // YYYY-MM-DD
   present_count: number

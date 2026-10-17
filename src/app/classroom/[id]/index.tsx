@@ -69,14 +69,25 @@ export default function ClassroomScreen() {
                 <Text style={styles.code}>{code}</Text>
               </Pressable>
             )}
-            {members.length > 0 && (
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              {members.length > 0 && (
+                <Button
+                  title="Attendance"
+                  style={{ flex: 1 }}
+                  onPress={() =>
+                    router.push({ pathname: '/classroom/[id]/attendance', params: { id: String(classroomId), name: name ?? '' } })
+                  }
+                />
+              )}
               <Button
-                title="Take attendance"
+                title="Assignments"
+                variant={members.length > 0 ? 'secondary' : 'primary'}
+                style={{ flex: 1 }}
                 onPress={() =>
-                  router.push({ pathname: '/classroom/[id]/attendance', params: { id: String(classroomId), name: name ?? '' } })
+                  router.push({ pathname: '/classroom/[id]/assignments', params: { id: String(classroomId), name: name ?? '' } })
                 }
               />
-            )}
+            </View>
             <Text style={styles.heading}>
               {members.length} {members.length === 1 ? 'learner' : 'learners'} · ranked by points
             </Text>
