@@ -3,7 +3,7 @@ import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router
 import { FlatList, Pressable, RefreshControl, Share, Text, View } from 'react-native'
 import { api } from '../../../api/client'
 import type { ClassMember } from '../../../api/types'
-import { Centered, ErrorText, Loading } from '../../../components/ui'
+import { Button, Centered, ErrorText, Loading } from '../../../components/ui'
 import { makeStyles } from '../../../theme'
 import { timeAgo } from '../../../utils/time'
 
@@ -69,6 +69,14 @@ export default function ClassroomScreen() {
                 <Text style={styles.code}>{code}</Text>
               </Pressable>
             )}
+            {members.length > 0 && (
+              <Button
+                title="Take attendance"
+                onPress={() =>
+                  router.push({ pathname: '/classroom/[id]/attendance', params: { id: String(classroomId), name: name ?? '' } })
+                }
+              />
+            )}
             <Text style={styles.heading}>
               {members.length} {members.length === 1 ? 'learner' : 'learners'} · best first
             </Text>
@@ -97,7 +105,10 @@ export default function ClassroomScreen() {
                 {item.lessons_completed} lessons · {item.quizzes_taken} quizzes
                 {item.average_percent !== null ? ` · ${item.average_percent}% avg` : ''}
               </Text>
-              <Text style={styles.small}>Active {timeAgo(item.last_active)}</Text>
+              <Text style={styles.small}>
+                Active {timeAgo(item.last_active)}
+                {item.sessions_total > 0 ? ` · Attendance ${item.sessions_attended}/${item.sessions_total}` : ''}
+              </Text>
             </View>
             <Text style={styles.score}>{item.total_score} ⭐</Text>
             <Text style={styles.chevron}>›</Text>

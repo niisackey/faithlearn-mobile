@@ -66,6 +66,20 @@ export interface ClassMember {
   total_score: number
   average_percent: number | null
   last_active: string | null
+  sessions_attended: number
+  sessions_total: number
+}
+
+export interface AttendanceSummary {
+  date: string // YYYY-MM-DD
+  present_count: number
+  total: number
+}
+
+export interface AttendanceDetail {
+  date: string
+  saved: boolean
+  entries: { user_id: number; display_name: string; present: boolean | null }[]
 }
 
 export interface LessonProgress {

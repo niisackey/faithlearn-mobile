@@ -2,6 +2,8 @@ import Constants from 'expo-constants'
 import type {
   AgeGroup,
   AttemptResult,
+  AttendanceDetail,
+  AttendanceSummary,
   ClassMember,
   Classroom,
   Guest,
@@ -108,6 +110,13 @@ export const api = {
   classMembers: (id: number) => request<ClassMember[]>(`/classrooms/${id}/members`),
   memberProgress: (id: number, userId: number) =>
     request<LessonProgress[]>(`/classrooms/${id}/members/${userId}/progress`),
+  attendanceSessions: (id: number) => request<AttendanceSummary[]>(`/classrooms/${id}/attendance`),
+  attendance: (id: number, day: string) => request<AttendanceDetail>(`/classrooms/${id}/attendance/${day}`),
+  saveAttendance: (id: number, day: string, presentUserIds: number[]) =>
+    request<AttendanceDetail>(`/classrooms/${id}/attendance/${day}`, {
+      method: 'PUT',
+      body: JSON.stringify({ present_user_ids: presentUserIds }),
+    }),
   removeMember: (id: number, userId: number) =>
     request<void>(`/classrooms/${id}/members/${userId}`, { method: 'DELETE' }),
 }
