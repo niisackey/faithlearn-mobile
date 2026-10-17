@@ -2,7 +2,9 @@
 
 The faithlearn learner app: Bible stories, videos and songs, with a quiz after each lesson and class and global leaderboards. Children can start as guests with no login. It talks to **faithlearn-api**.
 
-Stack: Expo (React Native), expo-router, TypeScript.
+Stack: Expo SDK 57 (React Native 0.86), expo-router, TypeScript.
+
+We're on SDK 57 because that's the newest SDK the App Store version of Expo Go supports; Expo Go only runs one SDK version. Upgrade with `npx expo install expo@^58.0.0 && npx expo install --fix` once Expo Go on the App Store supports 58, or once the app moves to development builds.
 
 ## Run locally
 
