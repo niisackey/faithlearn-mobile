@@ -4,12 +4,11 @@ import { Pressable, Text, View } from 'react-native'
 import { api } from '../api/client'
 import type { MyAssessment } from '../api/types'
 import { useSession } from '../state/session'
-import { makeStyles, useTheme } from '../theme'
+import { makeStyles } from '../theme'
 
-/** Learner's timed tests: a "live now" card for open ones, plus recent results. Hidden when there are none. */
+/** "Live now" cards for open tests the learner hasn't handed in. Results live under Me -> My grades. */
 export function LiveTests() {
   const { user } = useSession()
-  const { colors } = useTheme()
   const styles = useStyles()
   const [items, setItems] = useState<MyAssessment[]>([])
   const isLearner = user?.role === 'learner'
@@ -21,9 +20,8 @@ export function LiveTests() {
     }, [isLearner]),
   )
 
-  if (!isLearner || items.length === 0) return null
   const live = items.filter((a) => a.status === 'open' && a.my_status !== 'submitted')
-  const done = items.filter((a) => a.my_status === 'submitted').slice(0, 3)
+  if (!isLearner || live.length === 0) return null
 
   return (
     <View style={{ gap: 10 }}>
@@ -42,19 +40,6 @@ export function LiveTests() {
           <Text style={styles.liveCta}>{a.my_status === 'in_progress' ? 'Continue →' : 'Start →'}</Text>
         </Pressable>
       ))}
-      {done.length > 0 && (
-        <View style={{ gap: 6 }}>
-          <Text style={styles.section}>Test results</Text>
-          {done.map((a) => (
-            <View key={a.id} style={styles.result}>
-              <Text style={styles.resultTitle}>{a.title}</Text>
-              <Text style={[styles.resultScore, a.score === a.max_score && { color: colors.success }]}>
-                {a.score}/{a.max_score}
-              </Text>
-            </View>
-          ))}
-        </View>
-      )}
     </View>
   )
 }
@@ -65,16 +50,4 @@ const useStyles = makeStyles((colors) => ({
   liveTitle: { fontSize: 20, fontWeight: '800', color: '#FFFFFF' },
   liveMeta: { fontSize: 14, color: '#FFFFFF', opacity: 0.9 },
   liveCta: { fontSize: 16, fontWeight: '800', color: '#FFFFFF', marginTop: 6 },
-  section: { fontSize: 20, fontWeight: '800', color: colors.text },
-  result: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 14,
-    borderRadius: 16,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  resultTitle: { flex: 1, fontSize: 16, fontWeight: '600', color: colors.text },
-  resultScore: { fontSize: 16, fontWeight: '800', color: colors.text },
 }))

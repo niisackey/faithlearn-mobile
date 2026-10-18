@@ -117,6 +117,7 @@ export interface MyAssessment {
   score: number | null
   max_score: number | null
   submit_reason: SubmitReason | null
+  submitted_at: string | null
 }
 
 export interface AssessmentSession {

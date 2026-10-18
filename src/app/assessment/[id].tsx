@@ -138,7 +138,8 @@ export default function TakeAssessmentScreen() {
         {result.submit_reason === 'left_app' && (
           <Text style={styles.muted}>You left the app, so your test was handed in with the answers you had.</Text>
         )}
-        <Button title="Done" onPress={() => router.navigate('/(tabs)')} style={{ alignSelf: 'stretch', marginTop: 24 }} />
+        <Button title="See my grades" onPress={() => router.replace('/grades')} style={{ alignSelf: 'stretch', marginTop: 24 }} />
+        <Button title="Done" variant="secondary" onPress={() => router.navigate('/(tabs)')} style={{ alignSelf: 'stretch', marginTop: 10 }} />
       </Centered>
     )
   }
