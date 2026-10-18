@@ -88,6 +88,13 @@ export default function ClassroomScreen() {
                 }
               />
             </View>
+            <Button
+              title="Timed tests"
+              variant="secondary"
+              onPress={() =>
+                router.push({ pathname: '/classroom/[id]/assessments', params: { id: String(classroomId), name: name ?? '' } })
+              }
+            />
             <Text style={styles.heading}>
               {members.length} {members.length === 1 ? 'learner' : 'learners'} · ranked by points
             </Text>

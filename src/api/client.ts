@@ -1,6 +1,10 @@
 import Constants from 'expo-constants'
 import type {
   AgeGroup,
+  AssessmentDetail,
+  AssessmentSession,
+  AssessmentSubmitted,
+  AssessmentSummary,
   Assignment,
   AssignmentDetail,
   AttemptResult,
@@ -13,6 +17,7 @@ import type {
   Lesson,
   LessonProgress,
   LessonSummary,
+  MyAssessment,
   MyAssignment,
   Quiz,
   User,
@@ -128,6 +133,29 @@ export const api = {
   deleteAssignment: (id: number, assignmentId: number) =>
     request<void>(`/classrooms/${id}/assignments/${assignmentId}`, { method: 'DELETE' }),
   myAssignments: () => request<MyAssignment[]>('/assignments/mine'),
+
+  // Timed assessments: teacher
+  assessments: (id: number) => request<AssessmentSummary[]>(`/classrooms/${id}/assessments`),
+  assessment: (id: number, assessmentId: number) =>
+    request<AssessmentDetail>(`/classrooms/${id}/assessments/${assessmentId}`),
+  createAssessment: (id: number, body: { title: string; time_limit_minutes: number; lesson_ids: number[] }) =>
+    request<AssessmentSummary>(`/classrooms/${id}/assessments`, post(body)),
+  openAssessment: (id: number, assessmentId: number) =>
+    request<AssessmentSummary>(`/classrooms/${id}/assessments/${assessmentId}/open`, { method: 'POST' }),
+  closeAssessment: (id: number, assessmentId: number) =>
+    request<AssessmentSummary>(`/classrooms/${id}/assessments/${assessmentId}/close`, { method: 'POST' }),
+  deleteAssessment: (id: number, assessmentId: number) =>
+    request<void>(`/classrooms/${id}/assessments/${assessmentId}`, { method: 'DELETE' }),
+  // Timed assessments: learner
+  myAssessments: () => request<MyAssessment[]>('/assessments/mine'),
+  startAssessment: (assessmentId: number) => request<AssessmentSession>(`/assessments/${assessmentId}/start`, { method: 'POST' }),
+  saveAssessmentAnswer: (assessmentId: number, questionId: number, choiceId: number) =>
+    request<void>(`/assessments/${assessmentId}/answers`, {
+      method: 'PUT',
+      body: JSON.stringify({ question_id: questionId, choice_id: choiceId }),
+    }),
+  submitAssessment: (assessmentId: number, reason: 'finished' | 'time_up' | 'left_app') =>
+    request<AssessmentSubmitted>(`/assessments/${assessmentId}/submit`, post({ reason })),
   removeMember: (id: number, userId: number) =>
     request<void>(`/classrooms/${id}/members/${userId}`, { method: 'DELETE' }),
 }

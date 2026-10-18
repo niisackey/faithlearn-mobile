@@ -74,6 +74,66 @@ export interface ClassMember {
   points: number // same formula as the class leaderboard
 }
 
+export type AttemptStatus = 'not_started' | 'in_progress' | 'submitted'
+export type SubmitReason = 'finished' | 'time_up' | 'left_app' | 'not_submitted' | 'closed'
+
+export interface AssessmentSummary {
+  id: number
+  classroom_id: number
+  title: string
+  time_limit_minutes: number
+  status: 'draft' | 'open' | 'closed'
+  question_count: number
+  submitted_count: number
+  member_count: number
+  created_at: string
+  opened_at: string | null
+  closed_at: string | null
+}
+
+export interface AssessmentDetail extends AssessmentSummary {
+  questions: { id: number; prompt: string; order: number; choices: { id: number; text: string; is_correct: boolean }[] }[]
+  results: {
+    user_id: number
+    display_name: string
+    status: AttemptStatus
+    score: number | null
+    max_score: number | null
+    started_at: string | null
+    submitted_at: string | null
+    seconds_taken: number | null
+    submit_reason: SubmitReason | null
+  }[]
+}
+
+export interface MyAssessment {
+  id: number
+  classroom_name: string
+  title: string
+  time_limit_minutes: number
+  question_count: number
+  status: 'open' | 'closed'
+  my_status: AttemptStatus
+  score: number | null
+  max_score: number | null
+  submit_reason: SubmitReason | null
+}
+
+export interface AssessmentSession {
+  assessment_id: number
+  title: string
+  deadline: string
+  server_time: string
+  questions: { id: number; prompt: string; choices: { id: number; text: string }[] }[]
+  answers: Record<string, number>
+}
+
+export interface AssessmentSubmitted {
+  score: number
+  max_score: number
+  submit_reason: SubmitReason
+}
+
 export interface AssignedLesson {
   id: number
   title: string
