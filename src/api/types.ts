@@ -58,6 +58,7 @@ export interface LeaderboardEntry {
   quiz_points: number
   lessons_completed: number
   sessions_attended: number
+  test_points: number // correct timed-test answers (class boards only)
 }
 
 export interface ClassMember {
@@ -71,6 +72,7 @@ export interface ClassMember {
   last_active: string | null
   sessions_attended: number
   sessions_total: number
+  test_points: number
   points: number // same formula as the class leaderboard
 }
 
