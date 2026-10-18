@@ -28,6 +28,10 @@ export interface LessonSummary {
   sequence: number
   age_group_id: number
   has_quiz: boolean
+  // The viewer's own progress
+  completed: boolean
+  best_score: number | null
+  max_score: number | null
 }
 
 export interface Lesson extends LessonSummary {

@@ -105,6 +105,7 @@ export const api = {
   lessons: () => request<LessonSummary[]>('/lessons'),
   lesson: (id: number) => request<Lesson>(`/lessons/${id}`),
   lessonQuiz: (lessonId: number) => request<Quiz>(`/lessons/${lessonId}/quiz`),
+  completeLesson: (lessonId: number) => request<void>(`/lessons/${lessonId}/complete`, { method: 'POST' }),
   submitAttempt: (quizId: number, answers: { question_id: number; choice_id: number }[]) =>
     request<AttemptResult>(`/quizzes/${quizId}/attempts`, post({ answers })),
 
