@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { api, setCredentials } from '../api/client'
+import { api, ApiError, setCredentials } from '../api/client'
 import type { User } from '../api/types'
 import { storage } from './storage'
 
@@ -15,6 +15,11 @@ interface Session {
   hasIdentity: boolean
   startAsGuest: (ageGroupId: number, name?: string) => Promise<void>
   login: (email: string, password: string) => Promise<void>
+  /**
+   * Google/Apple sign-in. Without `signup`, signs in an existing account; throws SignupRequired when the
+   * person is new so the app can ask for learner/teacher and an age group, then call again with them.
+   */
+  socialSignIn: (provider: 'google' | 'apple', idToken: string, signup?: SocialSignup) => Promise<User>
   register: (input: RegisterInput) => Promise<void>
   logout: () => Promise<void>
   /** Forget everything on this device (account and guest) and go back to the first screen. */
@@ -29,6 +34,21 @@ interface RegisterInput {
   displayName: string
   ageGroupId?: number
   role?: 'learner' | 'teacher'
+}
+
+export interface SocialSignup {
+  role: 'learner' | 'teacher'
+  ageGroupId?: number
+  displayName?: string
+}
+
+export class SignupRequired extends Error {
+  constructor(
+    public email: string | null,
+    public suggestedName: string | null,
+  ) {
+    super('Finish creating your account')
+  }
 }
 
 const SessionContext = createContext<Session | null>(null)
@@ -81,6 +101,39 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       await saveToken(res.access_token, res.user)
     },
     [saveToken],
+  )
+
+  const socialSignIn = useCallback(
+    async (provider: 'google' | 'apple', idToken: string, signup?: SocialSignup) => {
+      // A learner guest's progress moves to the new account, like email sign-up.
+      const upgradeGuest = signup?.role === 'learner' && guestId !== null
+      try {
+        const res = await api.socialAuth({
+          provider,
+          id_token: idToken,
+          ...(signup
+            ? {
+                role: signup.role,
+                display_name: signup.displayName || undefined,
+                ...(upgradeGuest ? { guest_id: guestId } : signup.ageGroupId ? { age_group_id: signup.ageGroupId } : {}),
+              }
+            : {}),
+        })
+        if (upgradeGuest) {
+          await storage.remove(GUEST_KEY)
+          setGuestId(null)
+        }
+        await saveToken(res.access_token, res.user)
+        return res.user
+      } catch (e) {
+        const detail = e instanceof ApiError ? (e.detail as { code?: string; email?: string; suggested_name?: string } | undefined) : undefined
+        if (detail && typeof detail === 'object' && detail.code === 'signup_required') {
+          throw new SignupRequired(detail.email ?? null, detail.suggested_name ?? null)
+        }
+        throw e
+      }
+    },
+    [guestId, saveToken],
   )
 
   const register = useCallback(
@@ -137,12 +190,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       hasIdentity: Boolean(user || guestId),
       startAsGuest,
       login,
+      socialSignIn,
       register,
       logout,
       startOver,
       refreshUser,
     }),
-    [ready, guestId, token, user, startAsGuest, login, register, logout, startOver, refreshUser],
+    [ready, guestId, token, user, startAsGuest, login, socialSignIn, register, logout, startOver, refreshUser],
   )
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>

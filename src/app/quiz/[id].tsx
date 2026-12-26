@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react'
 import { router, useLocalSearchParams } from 'expo-router'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Pressable, ScrollView, Text, View } from 'react-native'
 import { api } from '../../api/client'
 import type { AttemptResult, Quiz } from '../../api/types'
 import { Button, Centered, ErrorText, Loading } from '../../components/ui'
 import { useSession } from '../../state/session'
-import { colors } from '../../theme'
+import { makeStyles, useTheme } from '../../theme'
 
 /** Quiz for a lesson; the route param is the lesson id. */
 export default function QuizScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const { user } = useSession()
+  const { colors } = useTheme()
+  const styles = useStyles()
   const [quiz, setQuiz] = useState<Quiz | null>(null)
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState<Record<number, number>>({})
@@ -57,7 +59,7 @@ export default function QuizScreen() {
         {!user && (
           <Text style={styles.hint}>Create an account to put your stars on the leaderboard.</Text>
         )}
-        <Button title="Back to lessons" onPress={() => router.navigate('/(tabs)')} />
+        <Button title="Back to lessons" onPress={() => router.navigate('/(tabs)/lessons')} />
       </ScrollView>
     )
   }
@@ -106,7 +108,7 @@ export default function QuizScreen() {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: { padding: 20, gap: 14, paddingBottom: 48 },
   progressTrack: { height: 10, borderRadius: 5, backgroundColor: colors.border, overflow: 'hidden' },
   progressFill: { height: '100%', backgroundColor: colors.primary },
@@ -122,4 +124,4 @@ const styles = StyleSheet.create({
   reviewQ: { fontSize: 16, fontWeight: '600', color: colors.text },
   reviewA: { fontSize: 15, color: colors.muted },
   hint: { fontSize: 15, color: colors.muted, textAlign: 'center' },
-})
+}))

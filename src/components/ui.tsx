@@ -2,14 +2,13 @@ import type { ReactNode } from 'react'
 import {
   ActivityIndicator,
   Pressable,
-  StyleSheet,
   Text,
   TextInput,
   View,
   type TextInputProps,
   type ViewStyle,
 } from 'react-native'
-import { colors } from '../theme'
+import { makeStyles, useTheme } from '../theme'
 
 export function Button({
   title,
@@ -25,6 +24,8 @@ export function Button({
   style?: ViewStyle
 }) {
   const secondary = variant === 'secondary'
+  const { colors } = useTheme()
+  const styles = useStyles()
   return (
     <Pressable
       accessibilityRole="button"
@@ -43,6 +44,8 @@ export function Button({
 }
 
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   return (
     <View style={{ gap: 6 }}>
       <Text style={styles.label}>{label}</Text>
@@ -52,10 +55,12 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
 }
 
 export function Centered({ children }: { children: ReactNode }) {
+  const styles = useStyles()
   return <View style={styles.centered}>{children}</View>
 }
 
 export function Loading() {
+  const { colors } = useTheme()
   return (
     <Centered>
       <ActivityIndicator size="large" color={colors.primary} />
@@ -64,10 +69,11 @@ export function Loading() {
 }
 
 export function ErrorText({ message }: { message: string | null }) {
+  const styles = useStyles()
   return message ? <Text style={styles.error}>{message}</Text> : null
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   button: {
     backgroundColor: colors.primary,
     borderRadius: 16,
@@ -93,4 +99,4 @@ const styles = StyleSheet.create({
   },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: colors.bg },
   error: { color: colors.danger, fontSize: 15 },
-})
+}))

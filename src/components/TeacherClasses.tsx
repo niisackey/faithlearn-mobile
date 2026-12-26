@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react'
-import { useFocusEffect } from 'expo-router'
-import { Alert, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native'
+import { router, useFocusEffect } from 'expo-router'
+import { Alert, Platform, Pressable, Share, Text, View } from 'react-native'
 import { api } from '../api/client'
 import type { Classroom } from '../api/types'
-import { colors } from '../theme'
+import { makeStyles } from '../theme'
 import { Button, ErrorText, Field } from './ui'
 
 function confirmDelete(name: string): Promise<boolean> {
@@ -19,6 +19,7 @@ function confirmDelete(name: string): Promise<boolean> {
 
 /** "My classes" for teachers: create a class, share its join code, see how many learners joined. */
 export function TeacherClasses({ teacherId }: { teacherId: number }) {
+  const styles = useStyles()
   const [classes, setClasses] = useState<Classroom[] | null>(null)
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
@@ -67,12 +68,22 @@ export function TeacherClasses({ teacherId }: { teacherId: number }) {
 
       {classes?.map((room) => (
         <View key={room.id} style={styles.room}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={styles.roomName}>{room.name}</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Open ${room.name}`}
+            style={({ pressed }) => [{ flex: 1, gap: 2 }, pressed && { opacity: 0.6 }]}
+            onPress={() =>
+              router.push({
+                pathname: '/classroom/[id]',
+                params: { id: String(room.id), name: room.name, code: room.join_code },
+              })
+            }
+          >
+            <Text style={styles.roomName}>{room.name} ›</Text>
             <Text style={styles.muted}>
-              {room.member_count ?? 0} {room.member_count === 1 ? 'learner' : 'learners'}
+              {room.member_count ?? 0} {room.member_count === 1 ? 'learner' : 'learners'} · tap to see progress
             </Text>
-          </View>
+          </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel={`Share code for ${room.name}`} onPress={() => share(room)}>
             <Text style={styles.code}>{room.join_code}</Text>
           </Pressable>
@@ -90,7 +101,7 @@ export function TeacherClasses({ teacherId }: { teacherId: number }) {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: { gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   title: { fontSize: 18, fontWeight: '700', color: colors.text },
   muted: { fontSize: 14, color: colors.muted },
@@ -116,4 +127,4 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   delete: { fontSize: 18, color: colors.muted, paddingHorizontal: 4 },
-})
+}))

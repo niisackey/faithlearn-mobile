@@ -1,15 +1,28 @@
-import { Stack } from 'expo-router'
+import { useMemo } from 'react'
+import { useFonts } from 'expo-font'
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
+import { iconFonts } from '../components/Icon'
 import { SessionProvider } from '../state/session'
-import { colors } from '../theme'
+import { ThemeProvider, useTheme } from '../theme'
 
-export default function RootLayout() {
+function ThemedStack() {
+  const { colors, dark } = useTheme()
+  const navTheme = useMemo(() => {
+    const base = dark ? DarkTheme : DefaultTheme
+    return {
+      ...base,
+      colors: { ...base.colors, primary: colors.primary, background: colors.bg, card: colors.bg, text: colors.text, border: colors.border },
+    }
+  }, [colors, dark])
+
   return (
-    <SessionProvider>
-      <StatusBar style="dark" />
+    <NavigationThemeProvider value={navTheme}>
+      <StatusBar style={dark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerTintColor: colors.primary,
+          headerTitleStyle: { color: colors.text },
           headerStyle: { backgroundColor: colors.bg },
           headerShadowVisible: false,
           contentStyle: { backgroundColor: colors.bg },
@@ -23,6 +36,19 @@ export default function RootLayout() {
         <Stack.Screen name="auth/login" options={{ title: 'Log in' }} />
         <Stack.Screen name="auth/register" options={{ title: 'Create account' }} />
       </Stack>
-    </SessionProvider>
+    </NavigationThemeProvider>
+  )
+}
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts(iconFonts)
+  if (!fontsLoaded && !fontError) return null
+
+  return (
+    <ThemeProvider>
+      <SessionProvider>
+        <ThemedStack />
+      </SessionProvider>
+    </ThemeProvider>
   )
 }

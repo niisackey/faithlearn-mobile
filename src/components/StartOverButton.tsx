@@ -16,7 +16,7 @@ function confirmStartOver(isGuest: boolean): Promise<boolean> {
   )
 }
 
-/** Back to "Who's using faithlearn?". Handy on shared phones (a teacher using a child's device) and for testing. */
+/** Back to the welcome screen. Handy on shared phones (a teacher using a child's device) and for testing. */
 export function StartOverButton() {
   const { user, startOver } = useSession()
   return (
@@ -26,7 +26,7 @@ export function StartOverButton() {
       onPress={async () => {
         if (!(await confirmStartOver(!user))) return
         await startOver()
-        router.replace('/onboarding')
+        router.replace('/welcome')
       }}
     />
   )

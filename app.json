@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.faithlearn"
@@ -28,11 +28,17 @@
       "expo-router",
       "expo-status-bar",
       "expo-secure-store",
-      "expo-video"
+      "expo-video",
+      "expo-font"
     ],
     "scheme": "faithlearn",
     "extra": {
-      "apiUrl": null
-    }
+      "apiUrl": {},
+      "router": {},
+      "eas": {
+        "projectId": "e9bc23e7-860f-46e9-8f0e-290caa5ce344"
+      }
+    },
+    "owner": "constant_sackey"
   }
 }

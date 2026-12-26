@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Pressable, Text, View } from 'react-native'
 import { api } from '../api/client'
 import type { AgeGroup } from '../api/types'
-import { colors } from '../theme'
+import { makeStyles, useTheme } from '../theme'
 import { ErrorText } from './ui'
 
 export const ageRangeLabel = (g: AgeGroup) => (g.max_age >= 120 ? `${g.min_age}+` : `${g.min_age}–${g.max_age}`)
 
 /** The age groups admins set up on the dashboard, as tappable cards. */
 export function AgeGroupPicker({ value, onChange }: { value: number | null; onChange: (id: number) => void }) {
+  const { colors } = useTheme()
+  const styles = useStyles()
   const [groups, setGroups] = useState<AgeGroup[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -43,7 +45,7 @@ export function AgeGroupPicker({ value, onChange }: { value: number | null; onCh
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   list: { gap: 10 },
   card: {
     flexDirection: 'row',
@@ -60,4 +62,4 @@ const styles = StyleSheet.create({
   name: { fontSize: 18, fontWeight: '700', color: colors.text },
   range: { fontSize: 15, fontWeight: '600', color: colors.muted },
   selectedText: { color: colors.primaryText },
-})
+}))

@@ -1,26 +1,29 @@
 import { Redirect, Tabs } from 'expo-router'
-import { Text } from 'react-native'
+import { TabBar } from '../../components/TabBar'
 import { useSession } from '../../state/session'
-import { colors } from '../../theme'
+import { useTheme } from '../../theme'
 
-const icon = (emoji: string) => () => <Text style={{ fontSize: 22 }}>{emoji}</Text>
+const icons = { index: 'home', lessons: 'book', leaderboard: 'trophy', profile: 'user' } as const
 
 export default function TabsLayout() {
   const { ready, hasIdentity } = useSession()
-  if (ready && !hasIdentity) return <Redirect href="/onboarding" />
+  const { colors } = useTheme()
+  if (ready && !hasIdentity) return <Redirect href="/welcome" />
 
   return (
     <Tabs
+      tabBar={(props) => <TabBar {...props} icons={icons} />}
       screenOptions={{
-        tabBarActiveTintColor: colors.primary,
         headerStyle: { backgroundColor: colors.bg },
+        headerTitleStyle: { color: colors.text },
         headerShadowVisible: false,
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Lessons', tabBarIcon: icon('📚') }} />
-      <Tabs.Screen name="leaderboard" options={{ title: 'Leaderboard', tabBarIcon: icon('🏆') }} />
-      <Tabs.Screen name="profile" options={{ title: 'Me', tabBarIcon: icon('🙂') }} />
+      <Tabs.Screen name="index" options={{ title: 'Home', headerShown: false }} />
+      <Tabs.Screen name="lessons" options={{ title: 'Lessons' }} />
+      <Tabs.Screen name="leaderboard" options={{ title: 'Leaderboard' }} />
+      <Tabs.Screen name="profile" options={{ title: 'Me' }} />
     </Tabs>
   )
 }

@@ -1,16 +1,20 @@
 import { useCallback, useState } from 'react'
 import { router, useFocusEffect } from 'expo-router'
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native'
+import { FlatList, Pressable, Text, View } from 'react-native'
 import { api } from '../../api/client'
 import type { Classroom, LeaderboardEntry } from '../../api/types'
+import { useTabBarInset } from '../../components/TabBar'
 import { Button, Centered, ErrorText, Loading } from '../../components/ui'
 import { useSession } from '../../state/session'
-import { colors } from '../../theme'
+import { makeStyles, useTheme } from '../../theme'
 
 const medal = (rank: number) => (['🥇', '🥈', '🥉'][rank - 1] ?? `${rank}`)
 
 export default function Leaderboard() {
   const { user } = useSession()
+  const { colors } = useTheme()
+  const styles = useStyles()
+  const bottomInset = useTabBarInset()
   const [classes, setClasses] = useState<Classroom[]>([])
   const [scope, setScope] = useState<number | 'global'>('global')
   const [entries, setEntries] = useState<LeaderboardEntry[] | null>(null)
@@ -79,13 +83,13 @@ export default function Leaderboard() {
         <FlatList
           data={entries}
           keyExtractor={(e) => String(e.user_id)}
-          contentContainerStyle={{ padding: 16, gap: 8 }}
-          ListEmptyComponent={<Text style={styles.empty}>No scores yet. Finish a quiz to get on the board!</Text>}
+          contentContainerStyle={{ padding: 16, gap: 8, paddingBottom: bottomInset }}
+          ListEmptyComponent={<Text style={styles.empty}>No points yet. Finish lessons and quizzes to get on the board!</Text>}
           renderItem={({ item }) => (
             <View style={[styles.row, item.user_id === user.id && styles.rowMe]}>
               <Text style={styles.rank}>{medal(item.rank)}</Text>
               <Text style={styles.name}>{item.display_name}</Text>
-              <Text style={styles.score}>{item.total_score} ⭐</Text>
+              <Text style={styles.score}>{item.total_score} pts</Text>
             </View>
           )}
         />
@@ -94,7 +98,7 @@ export default function Leaderboard() {
   )
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   lockEmoji: { fontSize: 56 },
   lockTitle: { fontSize: 22, fontWeight: '800', color: colors.text, marginVertical: 8 },
   lockText: { fontSize: 16, color: colors.muted, textAlign: 'center', marginBottom: 20 },
@@ -117,4 +121,4 @@ const styles = StyleSheet.create({
   rank: { width: 36, fontSize: 20, textAlign: 'center', fontWeight: '700', color: colors.text },
   name: { flex: 1, fontSize: 17, fontWeight: '600', color: colors.text },
   score: { fontSize: 17, fontWeight: '700', color: colors.text },
-})
+}))

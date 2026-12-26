@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { router } from 'expo-router'
 import { ScrollView, StyleSheet } from 'react-native'
+import { SocialButtons } from '../../components/SocialButtons'
 import { Button, ErrorText, Field } from '../../components/ui'
 import { useSession } from '../../state/session'
 
@@ -31,6 +32,10 @@ export default function Login() {
       <ErrorText message={error} />
       <Button title={busy ? 'Logging in…' : 'Log in'} onPress={submit} disabled={!email || !password || busy} />
       <Button title="New here? Create an account" variant="secondary" onPress={() => router.replace('/auth/register')} />
+      <SocialButtons
+        mode="login"
+        onDone={(user) => router.replace(user.role === 'teacher' ? '/(tabs)/profile' : '/(tabs)')}
+      />
     </ScrollView>
   )
 }

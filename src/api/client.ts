@@ -41,6 +41,8 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    /** The server's raw "detail", e.g. {code: "signup_required", ...} for social sign-in. */
+    public detail?: unknown,
   ) {
     super(message)
   }
@@ -71,14 +73,16 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
   if (!res.ok) {
     let message = 'Something went wrong'
+    let detail: unknown
     try {
       const data = await res.json()
+      detail = data.detail
       if (typeof data.detail === 'string') message = data.detail
       else if (Array.isArray(data.detail)) message = data.detail[0]?.msg ?? message
     } catch {
       // keep default message
     }
-    throw new ApiError(res.status, message)
+    throw new ApiError(res.status, message, detail)
   }
   return res.status === 204 ? (undefined as T) : res.json()
 }
@@ -99,6 +103,14 @@ export const api = {
     request<{ access_token: string; user: User }>('/auth/register', post(body)),
   login: (email: string, password: string) =>
     request<{ access_token: string; user: User }>('/auth/login', post({ email, password })),
+  socialAuth: (body: {
+    provider: 'google' | 'apple'
+    id_token: string
+    display_name?: string
+    role?: 'learner' | 'teacher'
+    age_group_id?: number
+    guest_id?: string
+  }) => request<{ access_token: string; user: User }>('/auth/social', post(body)),
   me: () => request<User>('/me'),
 
   ageGroups: () => request<AgeGroup[]>('/age-groups'),

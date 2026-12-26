@@ -5,5 +5,5 @@ import { useSession } from '../state/session'
 export default function Index() {
   const { ready, hasIdentity } = useSession()
   if (!ready) return <Loading />
-  return <Redirect href={hasIdentity ? '/(tabs)' : '/onboarding'} />
+  return <Redirect href={hasIdentity ? '/(tabs)' : '/welcome'} />
 }
